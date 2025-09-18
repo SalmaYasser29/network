@@ -1,0 +1,52 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Social Network{% endblock %}</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">    
+    <link href="{% static 'network/styles.css' %}" rel="stylesheet">
+    <script src="{% static 'network/network.js' %}" defer></script>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <div class="navbar-left">
+        <a class="navbar-brand" href="{% url 'index' %}">Network</a>
+      </div>
+
+      <div class="navbar-center">
+        {% if user.is_authenticated %}
+          <form class="search-form" action="{% url 'search_users' %}" method="get">
+            <input type="search" name="q" placeholder="Search users..." aria-label="Search">
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="navbar-right">
+        {% if user.is_authenticated %}
+          <div class="dropdown">
+            <a href="{% url 'profile' user.username %}"  class="username">Hello, {{ user.username }}</a>
+            <button class="dropdown-toggle"></button>
+            <div class="dropdown-menu">
+              <a href="{% url 'index' %}" class="dropdown-item">All Posts</a>
+              <a href="{% url 'following' %}" class="dropdown-item">Following</a>
+              <a href="{% url 'profile' user.username %}" class="dropdown-item">Profile</a>
+              <a href="{% url 'logout' %}" class="dropdown-item text-danger">Logout</a>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-primary">Register</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <div class="container">
+      {% block body %}
+      {% endblock %}
+    </div>
+  </body>
+</html>

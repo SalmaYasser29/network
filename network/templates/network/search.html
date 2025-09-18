@@ -1,0 +1,31 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+<h2>Search Users</h2>
+
+<form method="get" action="{% url 'search_users' %}" class="mb-3">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by username" class="form-control mb-2">
+    <button class="btn btn-primary">Search</button>
+</form>
+
+{% if query %}
+    <h5>Results for "{{ query }}":</h5>
+    {% if results %}
+        <ul class="list-group">
+        {% for user in results %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{% url 'profile' user.username %}">{{ user.username }}</a>
+                {% if request.user in user.followers.all %}
+                    <button class="btn btn-sm btn-danger follow-btn" data-username="{{ user.username }}">Unfollow</button>
+                {% else %}
+                    <button class="btn btn-sm btn-success follow-btn" data-username="{{ user.username }}">Follow</button>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No users found.</p>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

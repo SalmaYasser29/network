@@ -1,0 +1,53 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+<h2>Posts from Users You Follow</h2>
+
+<div id="posts-container">
+  {% for post in page_obj %}
+    <div class="card mb-3" data-post-id="{{ post.id }}">
+      <div class="card-body">
+        <h5>
+          <a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a>
+        </h5>
+
+        <p class="post-content" id="post-content-{{ post.id }}">{{ post.content }}</p>
+        <p><small class="text-muted">{{ post.timestamp }}</small></p>
+
+        <p>
+          ❤️ <span class="like-count" id="likes-count-{{ post.id }}">{{ post.likes.count }}</span>
+          {% if user.is_authenticated %}
+            <button class="btn btn-sm btn-outline-danger like-btn" data-post-id="{{ post.id }}">
+              {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+            </button>
+          {% endif %}
+        </p>
+
+        <div class="comments-container" id="comments-{{ post.id }}">
+          {% for comment in post.comments.all %}
+            <p><strong>{{ comment.user.username }}:</strong> {{ comment.content }} <small>{{ comment.timestamp }}</small></p>
+          {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="add-comment">
+          <input type="text" class="form-control mb-2 comment-input" placeholder="Write a comment..." data-post-id="{{ post.id }}">
+          <button class="btn btn-sm btn-primary add-comment-btn" data-post-id="{{ post.id }}">Comment</button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p>No posts to show. Follow some users to see their posts here!</p>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-primary">Previous</a>
+  {% endif %}
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline-primary">Next</a>
+  {% endif %}
+</div>
+{% endblock %}

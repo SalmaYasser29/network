@@ -1,0 +1,76 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+<h2 id="username" data-username="{{ profile_user.username }}">{{ profile_user.username }}'s Profile</h2>
+
+<div class="mb-3">
+  <strong>Followers:</strong>
+  <a href="{% url 'followers_list' profile_user.username %}" id="followers-count">{{ followers_count }}</a> |
+  <strong>Following:</strong>
+  <a href="{% url 'following_list' profile_user.username %}" id="following-count">{{ following_count }}</a>
+</div>
+
+{% if user.is_authenticated and user != profile_user %}
+  <button id="follow-btn" data-username="{{ profile_user.username }}"
+          class="btn {% if is_following %}btn-danger{% else %}btn-success{% endif %}">
+    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+  </button>
+{% endif %}
+
+<hr>
+
+<h3>Posts by {{ profile_user.username }}</h3>
+
+<div id="posts-container">
+  {% for post in page_obj %}
+    <div class="card mb-3" data-post-id="{{ post.id }}">
+      <div class="card-body">
+        <h5>
+          <a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a>
+        </h5>
+
+        <p class="post-content" id="post-content-{{ post.id }}">{{ post.content }}</p>
+        <p><small class="text-muted">{{ post.timestamp }}</small></p>
+
+        <p>
+          ❤️ <span id="likes-count-{{ post.id }}">{{ post.likes.count }}</span>
+          {% if user.is_authenticated %}
+            <button class="btn btn-sm btn-outline-danger like-btn" data-post-id="{{ post.id }}">
+              {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+            </button>
+
+            {% if user == post.user %}
+              <button class="btn btn-sm btn-outline-secondary edit-btn" data-post-id="{{ post.id }}">Edit</button>
+              <button class="btn btn-sm btn-outline-danger delete-btn" data-post-id="{{ post.id }}">Delete</button>
+            {% endif %}
+          {% endif %}
+        </p>
+
+        <div class="comments-container" id="comments-{{ post.id }}">
+          {% for comment in post.comments.all %}
+            <p><strong>{{ comment.user.username }}:</strong> {{ comment.content }} <small>{{ comment.timestamp }}</small></p>
+          {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="add-comment">
+          <input type="text" class="form-control mb-2 comment-input" placeholder="Write a comment..." data-post-id="{{ post.id }}">
+          <button class="btn btn-sm btn-primary add-comment-btn" data-post-id="{{ post.id }}">Comment</button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p>No posts yet.</p>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-primary">Previous</a>
+  {% endif %}
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline-primary">Next</a>
+  {% endif %}
+</div>
+{% endblock %}
